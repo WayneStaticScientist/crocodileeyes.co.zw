@@ -10,9 +10,9 @@ export type Messages = {
 };
 export type Report = {
   totalMessages: number;
-  totalNeutralMessages: number;
-  totalPositiveMessages: number;
-  totalNegativeMessages: number;
+  totalNeutralMessage: number;
+  totalPositiveMessage: number;
+  totalNegativeMessage: number;
 };
 export const useReportStore = create<{
   page: number;
@@ -36,11 +36,11 @@ export const useReportStore = create<{
           state.loadingReport = true;
         });
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/croco/pages?page=${page}`
+          `${process.env.NEXT_PUBLIC_URL}/croco/pages?page=${page}`
         );
         set((state) => {
           state.loadingReport = false;
-          state.report = response.data.data;
+          state.list = response.data.data;
           state.page = response.data.page;
           state.totalPages = response.data.totalPages;
         });
@@ -54,11 +54,12 @@ export const useReportStore = create<{
           state.loadingReport = true;
         });
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/croco/reports`
+          `${process.env.NEXT_PUBLIC_URL}/croco/reports`
         );
         set((state) => {
           state.loadingReport = false;
           state.report = response.data;
+          console.log(state.report);
         });
       } catch (error) {
         console.log(error);

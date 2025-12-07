@@ -20,49 +20,17 @@ import {
   Eye,
 } from "lucide-react";
 import { useReportStore } from "@/stores/use-report-store";
-
-// --- TypeScript Interfaces ---
-
-type Sentiment = "Threat" | "Neutral" | "Positive";
-
-interface MetricData {
-  threats: number;
-  neutral: number;
-  positive: number;
-}
-
-interface ChartEntry {
-  name: string;
-  value: number;
-  color: string;
-  icon: React.ComponentType<any>;
-}
-
-interface SentimentClasses {
-  bg: string;
-  text: string;
-  dot: string;
-  icon: React.ComponentType<any>;
-}
-
-interface MetricCardProps {
-  title: string;
-  count: number;
-  icon: React.ComponentType<any>;
-  colorClass: {
-    bg: string;
-    text: string;
-  };
-}
-
-interface Message {
-  id: number;
-  content: string;
-  sentiment: Sentiment;
-  timestamp: string;
-}
-
-interface MessageItemProps extends Message {}
+import { Spinner } from "@heroui/react";
+import {
+  MetricData,
+  Message,
+  Sentiment,
+  SentimentClasses,
+  MessageItemProps,
+  ChartEntry,
+} from "@/types/all-types";
+import { MetricCard } from "@/components/metric-cards";
+import { MessageItem } from "@/components/message-component";
 
 // --- Mock Data (Typed) ---
 
@@ -72,149 +40,7 @@ const METRICS_DATA: MetricData = {
   positive: 855,
 };
 
-const CHART_DATA = [
-  {
-    name: "Threats",
-    value: METRICS_DATA.threats,
-    color: "hsl(0, 70%, 50%)",
-    icon: AlertTriangle,
-  },
-  {
-    name: "Neutral",
-    value: METRICS_DATA.neutral,
-    color: "hsl(40, 40%, 60%)",
-    icon: MessageSquare,
-  },
-  {
-    name: "Positive",
-    value: METRICS_DATA.positive,
-    color: "hsl(140, 60%, 50%)",
-    icon: ThumbsUp,
-  },
-];
-
-const RECENT_MESSAGES: Message[] = [
-  {
-    id: 1,
-    content: "Great progress on the project, team!",
-    sentiment: "Positive",
-    timestamp: "2 minutes ago",
-  },
-  {
-    id: 2,
-    content: "I heard the security system is down.",
-    sentiment: "Threat",
-    timestamp: "5 minutes ago",
-  },
-  {
-    id: 3,
-    content: "Just checking in on the status.",
-    sentiment: "Neutral",
-    timestamp: "10 minutes ago",
-  },
-  {
-    id: 4,
-    content: "This is unacceptable behavior and will be reported.",
-    sentiment: "Threat",
-    timestamp: "15 minutes ago",
-  },
-  {
-    id: 5,
-    content: "Looks like we hit the Q3 target, well done!",
-    sentiment: "Positive",
-    timestamp: "25 minutes ago",
-  },
-  {
-    id: 6,
-    content: "Can someone review this document?",
-    sentiment: "Neutral",
-    timestamp: "35 minutes ago",
-  },
-];
-
 // --- Utility Components ---
-
-const getSentimentClasses = (sentiment: Sentiment): SentimentClasses => {
-  switch (sentiment) {
-    case "Threat":
-      return {
-        bg: "bg-red-900/50 border-red-700/50",
-        text: "text-red-400",
-        dot: "bg-red-500",
-        icon: AlertTriangle,
-      };
-    case "Neutral":
-      return {
-        bg: "bg-gray-800/50 border-gray-700/50",
-        text: "text-gray-400",
-        dot: "bg-gray-500",
-        icon: MessageSquare,
-      };
-    case "Positive":
-      return {
-        bg: "bg-green-900/50 border-green-700/50",
-        text: "text-green-400",
-        dot: "bg-green-500",
-        icon: ThumbsUp,
-      };
-    default:
-      // Fallback for unexpected sentiment values
-      return {
-        bg: "bg-gray-700/50 border-gray-600/50",
-        text: "text-gray-300",
-        dot: "bg-gray-400",
-        icon: MessageSquare,
-      };
-  }
-};
-
-const MetricCard: React.FC<MetricCardProps> = ({
-  title,
-  count,
-  icon: Icon,
-  colorClass,
-}) => (
-  <div
-    className={`p-6 rounded-xl shadow-2xl border ${colorClass.bg} transition duration-300 hover:scale-[1.02]`}
-  >
-    <div className="flex justify-between items-start">
-      <div className="text-sm font-semibold uppercase tracking-wider text-gray-400">
-        {title}
-      </div>
-      <Icon className={`w-6 h-6 ${colorClass.text}`} />
-    </div>
-    <div className={`mt-4 text-4xl font-bold ${colorClass.text}`}>
-      {count.toLocaleString()}
-    </div>
-    <div className="mt-1 text-sm text-gray-500">Total messages</div>
-  </div>
-);
-
-const MessageItem: React.FC<MessageItemProps> = ({
-  content,
-  sentiment,
-  timestamp,
-}) => {
-  const classes: SentimentClasses = getSentimentClasses(sentiment);
-  const Icon = classes.icon;
-
-  return (
-    <div className="flex items-start space-x-4 p-4 border-b border-gray-700/50 last:border-b-0 hover:bg-gray-800/50 transition duration-150 rounded-lg">
-      <Icon className={`w-5 h-5 mt-1 flex-shrink-0 ${classes.text}`} />
-      <div className="flex-grow">
-        <p className="text-gray-200 text-sm truncate">{content}</p>
-        <div className="flex justify-between items-center mt-1">
-          <span
-            className={`text-xs font-medium px-2 py-0.5 rounded-full ${classes.bg} ${classes.text} border`}
-          >
-            {sentiment}
-          </span>
-          <span className="text-xs text-gray-500">{timestamp}</span>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // --- Main Dashboard Component ---
 
@@ -266,7 +92,38 @@ const App: React.FC = () => {
       </text>
     );
   };
-
+  if (report.loadingReport)
+    return (
+      <div className="w-screen h-screen flex items-center justify-center">
+        <Spinner color="secondary" />
+      </div>
+    );
+  if (!report.report)
+    return (
+      <div className="w-screen h-screen flex items-center justify-center">
+        Data failed to load?
+      </div>
+    );
+  const CHART_DATA = [
+    {
+      name: "Threats",
+      value: report?.report?.totalNegativeMessage ?? 0,
+      color: "hsl(0, 70%, 50%)",
+      icon: AlertTriangle,
+    },
+    {
+      name: "Neutral",
+      value: report?.report?.totalNeutralMessage ?? 0,
+      color: "hsl(40, 40%, 60%)",
+      icon: MessageSquare,
+    },
+    {
+      name: "Positive",
+      value: report?.report?.totalNegativeMessage ?? 0,
+      color: "hsl(140, 60%, 50%)",
+      icon: ThumbsUp,
+    },
+  ];
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 font-sans">
       {/* Header/Nav */}
@@ -316,7 +173,7 @@ const App: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             <MetricCard
               title="Threat Messages"
-              count={METRICS_DATA.threats}
+              count={report.report?.totalNegativeMessage ?? 0}
               icon={AlertTriangle}
               colorClass={{
                 bg: "bg-red-900/30 border-red-600",
@@ -325,7 +182,7 @@ const App: React.FC = () => {
             />
             <MetricCard
               title="Neutral Messages"
-              count={METRICS_DATA.neutral}
+              count={report.report?.totalNeutralMessage ?? 0}
               icon={MessageSquare}
               colorClass={{
                 bg: "bg-yellow-900/30 border-yellow-600",
@@ -334,7 +191,7 @@ const App: React.FC = () => {
             />
             <MetricCard
               title="Positive Messages"
-              count={METRICS_DATA.positive}
+              count={report.report?.totalPositiveMessage ?? 0}
               icon={ThumbsUp}
               colorClass={{
                 bg: "bg-green-900/30 border-green-600",
@@ -420,9 +277,21 @@ const App: React.FC = () => {
                 Recent Activity Feed
               </h3>
               <div className="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">
-                {RECENT_MESSAGES.map((message) => (
-                  <MessageItem key={message.id} {...message} />
-                ))}
+                {report.loadingMessages ? (
+                  <Spinner color="secondary" />
+                ) : (
+                  <>
+                    {report.list.map((message, id) => (
+                      <MessageItem
+                        id={id}
+                        content={message.message}
+                        key={id}
+                        sentiment={message.status as Sentiment}
+                        timestamp={""}
+                      />
+                    ))}
+                  </>
+                )}
               </div>
               <style>{`
                 /* Custom scrollbar styling for a modern look */
