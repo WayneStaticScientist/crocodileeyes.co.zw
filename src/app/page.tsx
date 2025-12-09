@@ -19,18 +19,20 @@ import {
   X,
   Eye,
 } from "lucide-react";
-import { useReportStore } from "@/stores/use-report-store";
-import { Spinner } from "@heroui/react";
 import {
-  MetricData,
-  Message,
-  Sentiment,
-  SentimentClasses,
-  MessageItemProps,
-  ChartEntry,
-} from "@/types/all-types";
+  Button,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  Pagination,
+  Spinner,
+} from "@heroui/react";
 import { MetricCard } from "@/components/metric-cards";
+import { useReportStore } from "@/stores/use-report-store";
 import { MessageItem } from "@/components/message-component";
+import { MetricData, Sentiment, ChartEntry } from "@/types/all-types";
 
 // --- Mock Data (Typed) ---
 
@@ -46,6 +48,7 @@ const METRICS_DATA: MetricData = {
 
 const App: React.FC = () => {
   const report = useReportStore();
+  const [moreListIsOpen, setMoreListIsOpen] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const totalMessages: number = useMemo(
     () => METRICS_DATA.threats + METRICS_DATA.neutral + METRICS_DATA.positive,
@@ -125,7 +128,43 @@ const App: React.FC = () => {
     },
   ];
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100 font-sans">
+    <div className="min-h-screen bg-background text-foreground font-sans">
+      <Modal
+        isOpen={moreListIsOpen}
+        scrollBehavior={"inside"}
+        onOpenChange={(state) => setMoreListIsOpen(state)}
+      >
+        <ModalContent>
+          <>
+            <ModalHeader className="flex flex-col gap-1">List</ModalHeader>
+            <ModalBody>
+              {report.loadingMessages ? (
+                <Spinner color="secondary" />
+              ) : (
+                <>
+                  {report.list.map((message, id) => (
+                    <MessageItem
+                      id={id}
+                      content={message.message}
+                      key={id}
+                      sentiment={message.status as Sentiment}
+                      timestamp={""}
+                      link={message.link}
+                    />
+                  ))}
+                </>
+              )}
+            </ModalBody>
+            <ModalFooter>
+              <Pagination
+                initialPage={report.page}
+                total={report.totalPages}
+                onChange={(e) => report.fetchMessages(e)}
+              />
+            </ModalFooter>
+          </>
+        </ModalContent>
+      </Modal>
       {/* Header/Nav */}
       <header className="sticky top-0 z-10 bg-gray-900 border-b border-gray-800 shadow-lg p-4 md:p-6">
         <div className="flex justify-between items-center max-w-7xl mx-auto">
@@ -288,6 +327,7 @@ const App: React.FC = () => {
                         key={id}
                         sentiment={message.status as Sentiment}
                         timestamp={""}
+                        link={message.link}
                       />
                     ))}
                   </>
@@ -310,7 +350,10 @@ const App: React.FC = () => {
                   background: #4b5563; /* Gray-600 */
                 }
               `}</style>
-              <button className="mt-6 w-full py-3 bg-cyan-600 text-white font-semibold rounded-lg shadow-md hover:bg-cyan-700 transition duration-150 transform hover:scale-[1.01]">
+              <button
+                onClick={() => setMoreListIsOpen(true)}
+                className="mt-6 w-full py-3 bg-cyan-600 text-white font-semibold rounded-lg shadow-md hover:bg-cyan-700 transition duration-150 transform hover:scale-[1.01]"
+              >
                 View Full Log
               </button>
             </div>

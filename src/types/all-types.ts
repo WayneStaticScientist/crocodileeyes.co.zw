@@ -27,8 +27,9 @@ export interface MetricCardProps {
 }
 export interface Message {
   id: number;
+  link: string;
   content: string;
-  sentiment: Sentiment;
   timestamp: string;
+  sentiment: Sentiment;
 }
 export interface MessageItemProps extends Message {}

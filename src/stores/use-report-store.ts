@@ -2,6 +2,7 @@ import axios from "axios";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 export type Messages = {
+  link: string;
   user: string;
   status: string;
   message: string;

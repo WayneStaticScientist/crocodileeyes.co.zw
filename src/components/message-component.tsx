@@ -1,3 +1,4 @@
+"use client";
 import {
   MessageItemProps,
   Sentiment,
@@ -9,12 +10,18 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   content,
   sentiment,
   timestamp,
+  link,
 }) => {
   const classes: SentimentClasses = getSentimentClasses(sentiment);
   const Icon = classes.icon;
 
   return (
-    <div className="flex items-start space-x-4 p-4 border-b border-gray-700/50 last:border-b-0 hover:bg-gray-800/50 transition duration-150 rounded-lg">
+    <div
+      onClick={() => {
+        window.location.href = link;
+      }}
+      className="flex cursor-pointer items-start space-x-4 p-4 border-b border-gray-700/50 last:border-b-0 hover:bg-gray-800/50 transition duration-150 rounded-lg"
+    >
       <Icon className={`w-5 h-5 mt-1 shrink-0 ${classes.text}`} />
       <div className="grow">
         <p className="text-gray-200 text-sm truncate">{content}</p>
